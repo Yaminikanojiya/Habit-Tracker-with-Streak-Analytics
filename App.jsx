@@ -1,7 +1,7 @@
 
 import { useState, useEffect } from "react";
 
-// Get date in YYYY-MM-DD format for future streak calculations
+// Get date in YYYY-MM-DD format
 function getLocalDateKey(date = new Date()) {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -10,11 +10,9 @@ function getLocalDateKey(date = new Date()) {
   return `${year}-${month}-${day}`;
 }
 
-// Get a readable date for the dashboard
+// Display today's readable date
 function getTodayDate() {
-  const today = new Date();
-
-  return today.toLocaleDateString("en-IN", {
+  return new Date().toLocaleDateString("en-IN", {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -23,18 +21,34 @@ function getTodayDate() {
 }
 
 function App() {
+  const today = getLocalDateKey();
+
+  // Load and migrate saved habits
   const [habits, setHabits] = useState(() => {
     const savedHabits = localStorage.getItem("habits");
 
-    return savedHabits
-      ? JSON.parse(savedHabits)
-      : [
-          { id: 1, name: "Morning Exercise", completed: false },
-          { id: 2, name: "Reading", completed: false },
-          { id: 3, name: "Drink 2L Water", completed: false }
-        ];
+    if (!savedHabits) {
+      return [
+        { id: 1, name: "Morning Exercise", completedDates: [] },
+        { id: 2, name: "Reading", completedDates: [] },
+        { id: 3, name: "Drink 2L Water", completedDates: [] }
+      ];
+    }
+
+    const parsedHabits = JSON.parse(savedHabits);
+
+    return parsedHabits.map((habit) => ({
+      id: habit.id,
+      name: habit.name,
+      completedDates: Array.isArray(habit.completedDates)
+        ? habit.completedDates
+        : habit.completed
+          ? [today]
+          : []
+    }));
   });
 
+  // Save habits whenever they change
   useEffect(() => {
     localStorage.setItem("habits", JSON.stringify(habits));
   }, [habits]);
@@ -50,21 +64,32 @@ function App() {
     const habit = {
       id: Date.now(),
       name: newHabit.trim(),
-      completed: false
+      completedDates: []
     };
 
     setHabits([...habits, habit]);
     setNewHabit("");
   }
 
-  // Complete Habit
+  // Complete or Uncomplete Habit for Today
   function toggleHabit(id) {
     setHabits(
-      habits.map((habit) =>
-        habit.id === id
-          ? { ...habit, completed: !habit.completed }
-          : habit
-      )
+      habits.map((habit) => {
+        if (habit.id === id) {
+          const alreadyCompleted = habit.completedDates.includes(today);
+
+          const updatedDates = alreadyCompleted
+            ? habit.completedDates.filter((date) => date !== today)
+            : [...habit.completedDates, today];
+
+          return {
+            ...habit,
+            completedDates: updatedDates
+          };
+        }
+
+        return habit;
+      })
     );
   }
 
@@ -95,11 +120,12 @@ function App() {
     setEditText("");
   }
 
-  // Progress Calculation
+  // Check whether a habit is completed today
   const completedCount = habits.filter(
-    (habit) => habit.completed
+    (habit) => habit.completedDates.includes(today)
   ).length;
 
+  // Calculate daily progress
   const percentage =
     habits.length === 0
       ? 0
@@ -123,59 +149,63 @@ function App() {
 
       <h2>My Habits</h2>
 
-      {habits.map((habit) => (
-        <div key={habit.id}>
-          <input
-            type="checkbox"
-            checked={habit.completed}
-            onChange={() => toggleHabit(habit.id)}
-          />
+      {habits.map((habit) => {
+        const isCompletedToday = habit.completedDates.includes(today);
 
-          {editingId === habit.id ? (
-            <>
-              <input
-                type="text"
-                value={editText}
-                onChange={(e) => setEditText(e.target.value)}
-              />
+        return (
+          <div key={habit.id}>
+            <input
+              type="checkbox"
+              checked={isCompletedToday}
+              onChange={() => toggleHabit(habit.id)}
+            />
 
-              <button onClick={() => saveEdit(habit.id)}>
-                Save
-              </button>
+            {editingId === habit.id ? (
+              <>
+                <input
+                  type="text"
+                  value={editText}
+                  onChange={(e) => setEditText(e.target.value)}
+                />
 
-              <button onClick={() => setEditingId(null)}>
-                Cancel
-              </button>
-            </>
-          ) : (
-            <>
-              <span
-                style={{
-                  textDecoration: habit.completed
-                    ? "line-through"
-                    : "none"
-                }}
-              >
-                {habit.name}
-              </span>
+                <button onClick={() => saveEdit(habit.id)}>
+                  Save
+                </button>
 
-              <button
-                className="edit-btn"
-                onClick={() => startEdit(habit)}
-              >
-                Edit
-              </button>
+                <button onClick={() => setEditingId(null)}>
+                  Cancel
+                </button>
+              </>
+            ) : (
+              <>
+                <span
+                  style={{
+                    textDecoration: isCompletedToday
+                      ? "line-through"
+                      : "none"
+                  }}
+                >
+                  {habit.name}
+                </span>
 
-              <button
-                className="delete-btn"
-                onClick={() => deleteHabit(habit.id)}
-              >
-                Delete
-              </button>
-            </>
-          )}
-        </div>
-      ))}
+                <button
+                  className="edit-btn"
+                  onClick={() => startEdit(habit)}
+                >
+                  Edit
+                </button>
+
+                <button
+                  className="delete-btn"
+                  onClick={() => deleteHabit(habit.id)}
+                >
+                  Delete
+                </button>
+              </>
+            )}
+          </div>
+        );
+      })}
 
       <h2>Daily Progress: {percentage}%</h2>
 
@@ -187,4 +217,3 @@ function App() {
 }
 
 export default App;
-
