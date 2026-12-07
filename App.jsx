@@ -1,26 +1,45 @@
 
-
 import { useState, useEffect } from "react";
 
+// Get date in YYYY-MM-DD format for future streak calculations
+function getLocalDateKey(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
+// Get a readable date for the dashboard
+function getTodayDate() {
+  const today = new Date();
+
+  return today.toLocaleDateString("en-IN", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+  });
+}
+
 function App() {
-
   const [habits, setHabits] = useState(() => {
-  const savedHabits = localStorage.getItem("habits");
+    const savedHabits = localStorage.getItem("habits");
 
-  return savedHabits
-    ? JSON.parse(savedHabits)
-    : [
-        { id: 1, name: "Morning Exercise", completed: false },
-        { id: 2, name: "Reading", completed: false },
-        { id: 3, name: "Drink 2L Water", completed: false }
-      ];
-});
-useEffect(() => {
-  localStorage.setItem("habits", JSON.stringify(habits));
-}, [habits]);
+    return savedHabits
+      ? JSON.parse(savedHabits)
+      : [
+          { id: 1, name: "Morning Exercise", completed: false },
+          { id: 2, name: "Reading", completed: false },
+          { id: 3, name: "Drink 2L Water", completed: false }
+        ];
+  });
+
+  useEffect(() => {
+    localStorage.setItem("habits", JSON.stringify(habits));
+  }, [habits]);
+
   const [newHabit, setNewHabit] = useState("");
-
-  // Edit states
   const [editingId, setEditingId] = useState(null);
   const [editText, setEditText] = useState("");
 
@@ -51,9 +70,7 @@ useEffect(() => {
 
   // Delete Habit
   function deleteHabit(id) {
-    setHabits(
-      habits.filter((habit) => habit.id !== id)
-    );
+    setHabits(habits.filter((habit) => habit.id !== id));
   }
 
   // Start Editing
@@ -90,8 +107,10 @@ useEffect(() => {
 
   return (
     <div>
-
       <h1>My Habit Tracker</h1>
+
+      {/* Today's Date */}
+      <h2>{getTodayDate()}</h2>
 
       <input
         type="text"
@@ -105,9 +124,7 @@ useEffect(() => {
       <h2>My Habits</h2>
 
       {habits.map((habit) => (
-
         <div key={habit.id}>
-
           <input
             type="checkbox"
             checked={habit.completed}
@@ -115,7 +132,6 @@ useEffect(() => {
           />
 
           {editingId === habit.id ? (
-
             <>
               <input
                 type="text"
@@ -131,9 +147,7 @@ useEffect(() => {
                 Cancel
               </button>
             </>
-
           ) : (
-
             <>
               <span
                 style={{
@@ -159,11 +173,8 @@ useEffect(() => {
                 Delete
               </button>
             </>
-
           )}
-
         </div>
-
       ))}
 
       <h2>Daily Progress: {percentage}%</h2>
@@ -171,7 +182,6 @@ useEffect(() => {
       <p>
         Completed {completedCount} out of {habits.length} habits
       </p>
-
     </div>
   );
 }
