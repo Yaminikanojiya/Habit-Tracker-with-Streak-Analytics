@@ -212,4 +212,36 @@
     border-right-color: var(--border);
   }
 }
+.stats-container {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+  margin: 25px 0;
+}
 
+.stat-card {
+  background: #17243a;
+  padding: 20px;
+  border-radius: 12px;
+  text-align: center;
+  border: 1px solid #26364d;
+}
+
+.stat-card h3 {
+  color: #aab6c5;
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
+.stat-card p {
+  color: #a3ff12;
+  font-size: 28px;
+  font-weight: bold;
+  margin: 0;
+}
+
+@media (max-width: 650px) {
+  .stats-container {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
