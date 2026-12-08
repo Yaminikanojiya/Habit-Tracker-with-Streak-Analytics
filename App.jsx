@@ -20,6 +20,26 @@ function getTodayDate() {
   });
 }
 
+function getCurrentStreak(completedDates) {
+  let streak = 0;
+
+  const today = new Date();
+
+  // If today is not completed, start checking from yesterday
+  if (!completedDates.includes(getLocalDateKey(today))) {
+    today.setDate(today.getDate() - 1);
+  }
+
+  // Keep checking previous days
+  while (completedDates.includes(getLocalDateKey(today))) {
+    streak++;
+
+    today.setDate(today.getDate() - 1);
+  }
+
+  return streak;
+}
+
 function App() {
   const today = getLocalDateKey();
 
@@ -187,6 +207,9 @@ function App() {
                 >
                   {habit.name}
                 </span>
+                <span>
+  🔥 {getCurrentStreak(habit.completedDates)} day streak
+</span>
 
                 <button
                   className="edit-btn"
@@ -217,3 +240,4 @@ function App() {
 }
 
 export default App;
+
