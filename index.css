@@ -416,3 +416,40 @@ p {
   }
 }
 
+
+/* ---------- STAGE 20: BACKUP BUTTONS ---------- */
+
+.backup-buttons {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.backup-buttons button {
+  padding: 11px 18px;
+  background: #A3FF12;
+  color: #101827;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.backup-buttons button:hover {
+  transform: translateY(-2px);
+  opacity: 0.9;
+}
+
+@media (max-width: 500px) {
+  .backup-buttons {
+    flex-direction: column;
+  }
+
+  .backup-buttons button {
+    width: 100%;
+  }
+}
+
