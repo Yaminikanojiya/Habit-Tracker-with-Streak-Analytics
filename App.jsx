@@ -1,7 +1,17 @@
+
 import { useState, useEffect, useRef } from "react";
 
-// ---------- DATE HELPERS ----------
+// Available habit categories
+const categories = [
+  "Health",
+  "Learning",
+  "Fitness",
+  "Personal",
+  "Work",
+  "Other",
+];
 
+// Get date in YYYY-MM-DD format using local time
 function getLocalDateKey(date = new Date()) {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -10,154 +20,103 @@ function getLocalDateKey(date = new Date()) {
   return `${year}-${month}-${day}`;
 }
 
-function parseDateKey(dateKey) {
-  const [year, month, day] = dateKey.split("-").map(Number);
-  return new Date(year, month - 1, day);
-}
-
+// Display today's date
 function getTodayDate() {
   return new Date().toLocaleDateString("en-IN", {
     weekday: "long",
     day: "numeric",
     month: "long",
-    year: "numeric"
+    year: "numeric",
   });
 }
 
-function formatMonth(date) {
-  return date.toLocaleDateString("en-IN", {
-    month: "long",
-    year: "numeric"
-  });
-}
+// Calculate current streak
+function getCurrentStreak(completedDates = []) {
+  const completed = new Set(completedDates);
+  const today = new Date();
 
-// ---------- STREAK HELPERS ----------
-
-function getCurrentStreak(completedDates) {
   let streak = 0;
-  const date = new Date();
+  const checkDate = new Date(today);
 
-  if (!completedDates.includes(getLocalDateKey(date))) {
-    date.setDate(date.getDate() - 1);
+  // If today is not completed, allow the streak to continue from yesterday
+  if (!completed.has(getLocalDateKey(checkDate))) {
+    checkDate.setDate(checkDate.getDate() - 1);
   }
 
-  while (completedDates.includes(getLocalDateKey(date))) {
+  while (completed.has(getLocalDateKey(checkDate))) {
     streak++;
-    date.setDate(date.getDate() - 1);
+    checkDate.setDate(checkDate.getDate() - 1);
   }
 
   return streak;
 }
 
-function getLongestStreak(completedDates) {
+// Calculate longest streak
+function getLongestStreak(completedDates = []) {
   if (completedDates.length === 0) return 0;
 
-  const dates = [...new Set(completedDates)].sort();
+  const sortedDates = [...new Set(completedDates)].sort();
 
-  let longest = 1;
-  let current = 1;
+  let longestStreak = 1;
+  let currentStreak = 1;
 
-  for (let i = 1; i < dates.length; i++) {
-    const previous = parseDateKey(dates[i - 1]);
-    const currentDate = parseDateKey(dates[i]);
+  for (let i = 1; i < sortedDates.length; i++) {
+    const previousDate = new Date(`${sortedDates[i - 1]}T00:00:00`);
+    const currentDate = new Date(`${sortedDates[i]}T00:00:00`);
 
     const difference =
-      (Date.UTC(
-        currentDate.getFullYear(),
-        currentDate.getMonth(),
-        currentDate.getDate()
-      ) -
-        Date.UTC(
-          previous.getFullYear(),
-          previous.getMonth(),
-          previous.getDate()
-        )) /
-      (1000 * 60 * 60 * 24);
+      (currentDate - previousDate) / (1000 * 60 * 60 * 24);
 
     if (difference === 1) {
-      current++;
+      currentStreak++;
     } else {
-      current = 1;
+      currentStreak = 1;
     }
 
-    longest = Math.max(longest, current);
+    longestStreak = Math.max(longestStreak, currentStreak);
   }
 
-  return longest;
+  return longestStreak;
 }
 
-// ---------- CATEGORIES ----------
-
-const categories = [
-  "Health",
-  "Learning",
-  "Fitness",
-  "Personal",
-  "Work",
-  "Other"
-];
-
-const defaultHabits = [
-  {
-    id: 1,
-    name: "Morning Exercise",
-    category: "Fitness",
-    completedDates: []
-  },
-  {
-    id: 2,
-    name: "Reading",
-    category: "Learning",
-    completedDates: []
-  },
-  {
-    id: 3,
-    name: "Drink 2L Water",
-    category: "Health",
-    completedDates: []
-  }
-];
-
-// ---------- MAIN APP ----------
-
-function App() {
-  const today = getLocalDateKey();
-
-  // Load saved habits
-  const [habits, setHabits] = useState(() => {
+// Get habits from Local Storage and support older saved data
+function loadSavedHabits() {
+  try {
     const savedHabits = localStorage.getItem("habits");
 
-    if (!savedHabits) return defaultHabits;
+    if (!savedHabits) return [];
 
-    try {
-      const parsedHabits = JSON.parse(savedHabits);
+    const parsedHabits = JSON.parse(savedHabits);
 
-      return parsedHabits.map((habit) => ({
-        id: habit.id,
-        name: habit.name,
-        category: habit.category || "Other",
-        completedDates: Array.isArray(habit.completedDates)
-          ? habit.completedDates
-          : habit.completed
-            ? [today]
-            : []
-      }));
-    } catch (error) {
-      console.error("Unable to load habits:", error);
-      return defaultHabits;
-    }
-  });
+    if (!Array.isArray(parsedHabits)) return [];
 
-  // Save habits
-  useEffect(() => {
-    localStorage.setItem("habits", JSON.stringify(habits));
-  }, [habits]);
+    return parsedHabits.map((habit) => ({
+      id: habit.id ?? Date.now() + Math.random(),
+      name: habit.name || "Untitled Habit",
+      category: categories.includes(habit.category)
+        ? habit.category
+        : "Other",
+      completedDates: Array.isArray(habit.completedDates)
+        ? habit.completedDates
+        : habit.completed
+          ? [getLocalDateKey()]
+          : [],
+    }));
+  } catch (error) {
+    console.error("Unable to load habits:", error);
+    return [];
+  }
+}
 
-  // Form states
+function App() {
+  // Main habit data
+  const [habits, setHabits] = useState(loadSavedHabits);
+
+  // Add habit states
   const [newHabit, setNewHabit] = useState("");
   const [newCategory, setNewCategory] = useState("Health");
 
-  // Editing states
+  // Edit habit states
   const [editingId, setEditingId] = useState(null);
   const [editText, setEditText] = useState("");
   const [editCategory, setEditCategory] = useState("Health");
@@ -167,78 +126,97 @@ function App() {
   const [filter, setFilter] = useState("All");
   const [categoryFilter, setCategoryFilter] = useState("All");
 
-  // Stage 19: Calendar month state
+  // Calendar state
   const [calendarDate, setCalendarDate] = useState(
     () => new Date(new Date().getFullYear(), new Date().getMonth(), 1)
   );
 
-  // ---------- ADD HABIT ----------
+  // File input reference for importing backup
+  const importInputRef = useRef(null);
 
-  function addHabit() {
-    if (newHabit.trim() === "") return;
+  const today = getLocalDateKey();
+
+  // Save habits whenever the data changes
+  useEffect(() => {
+    localStorage.setItem("habits", JSON.stringify(habits));
+  }, [habits]);
+
+  // Add a new habit
+  function addHabit(event) {
+    event.preventDefault();
+
+    const habitName = newHabit.trim();
+
+    if (!habitName) return;
 
     const habit = {
       id: Date.now(),
-      name: newHabit.trim(),
+      name: habitName,
       category: newCategory,
-      completedDates: []
+      completedDates: [],
     };
 
-    setHabits([...habits, habit]);
+    setHabits((previousHabits) => [...previousHabits, habit]);
+
     setNewHabit("");
     setNewCategory("Health");
   }
 
-  // ---------- COMPLETE HABIT ----------
-
+  // Complete or uncomplete a habit
   function toggleHabit(id) {
-    setHabits(
-      habits.map((habit) => {
-        if (habit.id === id) {
-          const alreadyCompleted =
-            habit.completedDates.includes(today);
+    setHabits((previousHabits) =>
+      previousHabits.map((habit) => {
+        if (habit.id !== id) return habit;
 
-          const updatedDates = alreadyCompleted
-            ? habit.completedDates.filter(
-                (date) => date !== today
-              )
-            : [...habit.completedDates, today];
+        const alreadyCompleted = habit.completedDates.includes(today);
 
-          return {
-            ...habit,
-            completedDates: updatedDates
-          };
-        }
-
-        return habit;
+        return {
+          ...habit,
+          completedDates: alreadyCompleted
+            ? habit.completedDates.filter((date) => date !== today)
+            : [...habit.completedDates, today],
+        };
       })
     );
   }
 
-  // ---------- DELETE HABIT ----------
-
+  // Delete a habit
   function deleteHabit(id) {
-    setHabits(habits.filter((habit) => habit.id !== id));
+    const shouldDelete = window.confirm(
+      "Are you sure you want to delete this habit?"
+    );
+
+    if (!shouldDelete) return;
+
+    setHabits((previousHabits) =>
+      previousHabits.filter((habit) => habit.id !== id)
+    );
+
+    if (editingId === id) {
+      cancelEdit();
+    }
   }
 
-  // ---------- STAGE 17: EDIT HABIT ----------
-
+  // Start editing a habit
   function startEdit(habit) {
     setEditingId(habit.id);
     setEditText(habit.name);
-    setEditCategory(habit.category);
+    setEditCategory(habit.category || "Other");
   }
 
+  // Save edited habit
   function saveEdit(id) {
-    if (editText.trim() === "") return;
+    const updatedName = editText.trim();
 
-    setHabits(
-      habits.map((habit) =>
+    if (!updatedName) return;
+
+    setHabits((previousHabits) =>
+      previousHabits.map((habit) =>
         habit.id === id
           ? {
               ...habit,
-              name: editText.trim(),
-              category: editCategory
+              name: updatedName,
+              category: editCategory,
             }
           : habit
       )
@@ -247,14 +225,109 @@ function App() {
     cancelEdit();
   }
 
+  // Cancel editing
   function cancelEdit() {
     setEditingId(null);
     setEditText("");
     setEditCategory("Health");
   }
 
-  // ---------- DASHBOARD STATISTICS ----------
+  // Export habit data as JSON
+  function exportData() {
+    const backupData = {
+      exportedAt: new Date().toISOString(),
+      habits: habits,
+    };
 
+    const jsonData = JSON.stringify(backupData, null, 2);
+
+    const blob = new Blob([jsonData], {
+      type: "application/json",
+    });
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "habit-tracker-backup.json";
+
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  // Import habit data from JSON
+  function importData(event) {
+    const file = event.target.files[0];
+
+    if (!file) return;
+
+    const reader = new FileReader();
+
+    reader.onload = (e) => {
+      try {
+        const backupData = JSON.parse(e.target.result);
+
+        if (!Array.isArray(backupData.habits)) {
+          throw new Error("Invalid backup file");
+        }
+
+        const importedHabits = backupData.habits.map((habit) => {
+          if (
+            !habit ||
+            typeof habit.id !== "number" ||
+            typeof habit.name !== "string" ||
+            !habit.name.trim() ||
+            !Array.isArray(habit.completedDates) ||
+            !habit.completedDates.every(
+              (date) =>
+                typeof date === "string" &&
+                /^\d{4}-\d{2}-\d{2}$/.test(date)
+            )
+          ) {
+            throw new Error("Invalid habit data");
+          }
+
+          return {
+            id: habit.id,
+            name: habit.name.trim(),
+            category: categories.includes(habit.category)
+              ? habit.category
+              : "Other",
+            completedDates: [...new Set(habit.completedDates)],
+          };
+        });
+
+        const shouldImport = window.confirm(
+          "Importing will replace your current habits. Continue?"
+        );
+
+        if (shouldImport) {
+          setHabits(importedHabits);
+          cancelEdit();
+          alert("Your habits have been imported successfully!");
+        }
+      } catch (error) {
+        alert(
+          "Invalid backup file. Please select a valid habit backup."
+        );
+        console.error(error);
+      } finally {
+        event.target.value = "";
+      }
+    };
+
+    reader.onerror = () => {
+      alert("Unable to read this file.");
+      event.target.value = "";
+    };
+
+    reader.readAsText(file);
+  }
+
+  // Dashboard calculations
   const totalHabits = habits.length;
 
   const completedToday = habits.filter((habit) =>
@@ -277,8 +350,7 @@ function App() {
           )
         );
 
-  // ---------- STAGE 16: SEARCH AND FILTER ----------
-
+  // Search and filter habits
   const filteredHabits = habits.filter((habit) => {
     const matchesSearch = habit.name
       .toLowerCase()
@@ -286,7 +358,7 @@ function App() {
 
     const isCompleted = habit.completedDates.includes(today);
 
-    const matchesFilter =
+    const matchesStatus =
       filter === "All" ||
       (filter === "Completed" && isCompleted) ||
       (filter === "Pending" && !isCompleted);
@@ -295,15 +367,10 @@ function App() {
       categoryFilter === "All" ||
       habit.category === categoryFilter;
 
-    return (
-      matchesSearch &&
-      matchesFilter &&
-      matchesCategory
-    );
+    return matchesSearch && matchesStatus && matchesCategory;
   });
 
-  // ---------- STAGE 18: WEEKLY ACTIVITY ----------
-
+  // Weekly activity for the last seven days
   const weeklyActivity = Array.from({ length: 7 }, (_, index) => {
     const date = new Date();
     date.setDate(date.getDate() - (6 - index));
@@ -317,9 +384,9 @@ function App() {
     return {
       date: dateKey,
       day: date.toLocaleDateString("en-IN", {
-        weekday: "short"
+        weekday: "short",
       }),
-      count: completedCount
+      count: completedCount,
     };
   });
 
@@ -328,29 +395,45 @@ function App() {
     ...weeklyActivity.map((day) => day.count)
   );
 
-  // ---------- STAGE 19: MONTHLY CALENDAR ----------
+  // Monthly calendar calculations
+  const calendarYear = calendarDate.getFullYear();
+  const calendarMonth = calendarDate.getMonth();
 
-  const year = calendarDate.getFullYear();
-  const month = calendarDate.getMonth();
+  const daysInMonth = new Date(
+    calendarYear,
+    calendarMonth + 1,
+    0
+  ).getDate();
 
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-  const firstDay = new Date(year, month, 1).getDay();
+  const firstDay = new Date(
+    calendarYear,
+    calendarMonth,
+    1
+  ).getDay();
 
   const calendarDays = [
     ...Array(firstDay).fill(null),
-    ...Array.from({ length: daysInMonth }, (_, index) => index + 1)
+    ...Array.from({ length: daysInMonth }, (_, index) => index + 1),
   ];
 
+  // Change calendar month
   function changeMonth(direction) {
     setCalendarDate(
-      new Date(year, month + direction, 1)
+      (previousDate) =>
+        new Date(
+          previousDate.getFullYear(),
+          previousDate.getMonth() + direction,
+          1
+        )
     );
   }
 
+  // Get number of completed habits on a calendar date
   function getCompletedCount(day) {
+    if (!day) return 0;
+
     const dateKey = getLocalDateKey(
-      new Date(year, month, day)
+      new Date(calendarYear, calendarMonth, day)
     );
 
     return habits.filter((habit) =>
@@ -358,41 +441,65 @@ function App() {
     ).length;
   }
 
-  return (
-    <div className="app">
+  // Format calendar month
+  const formattedMonth = calendarDate.toLocaleDateString("en-IN", {
+    month: "long",
+    year: "numeric",
+  });
 
-      {/* HEADER */}
+  return (
+    <div className="app-container">
+      {/* Header */}
       <header className="app-header">
         <h1>My Habit Tracker</h1>
         <p>{getTodayDate()}</p>
+
+        <div className="backup-buttons">
+          <button onClick={exportData}>Export Backup</button>
+
+          <button onClick={() => importInputRef.current.click()}>
+            Import Backup
+          </button>
+
+          <input
+            type="file"
+            accept=".json,application/json"
+            ref={importInputRef}
+            onChange={importData}
+            hidden
+          />
+        </div>
       </header>
 
-      {/* ADD HABIT */}
-      <section className="habit-input">
-        <input
-          type="text"
-          placeholder="Enter your habit"
-          value={newHabit}
-          onChange={(e) => setNewHabit(e.target.value)}
-        />
+      {/* Add Habit Section */}
+      <section className="add-habit-section">
+        <h2>Add a New Habit</h2>
 
-        <select
-          value={newCategory}
-          onChange={(e) => setNewCategory(e.target.value)}
-        >
-          {categories.map((category) => (
-            <option key={category} value={category}>
-              {category}
-            </option>
-          ))}
-        </select>
+        <form onSubmit={addHabit} className="add-habit-form">
+          <input
+            type="text"
+            placeholder="Enter your habit..."
+            value={newHabit}
+            onChange={(event) => setNewHabit(event.target.value)}
+          />
 
-        <button onClick={addHabit}>Add Habit</button>
+          <select
+            value={newCategory}
+            onChange={(event) => setNewCategory(event.target.value)}
+          >
+            {categories.map((category) => (
+              <option key={category} value={category}>
+                {category}
+              </option>
+            ))}
+          </select>
+
+          <button type="submit">Add Habit</button>
+        </form>
       </section>
 
-      {/* DASHBOARD */}
-      <section className="stats-container">
-
+      {/* Dashboard Statistics */}
+      <section className="dashboard">
         <div className="stat-card">
           <h3>Total Habits</h3>
           <p>{totalHabits}</p>
@@ -409,37 +516,167 @@ function App() {
         </div>
 
         <div className="stat-card">
-          <h3>Daily Progress</h3>
-          <p>{dailyProgress}%</p>
-        </div>
-
-        <div className="stat-card">
           <h3>Best Streak</h3>
-          <p>{bestStreak} days</p>
+          <p>{bestStreak} Days</p>
         </div>
-
       </section>
 
-      {/* DAILY PROGRESS */}
+      {/* Daily Progress */}
       <section className="progress-section">
-        <h2>Daily Progress</h2>
+        <h2>Today's Progress</h2>
+
+        <div className="progress-info">
+          <span>{completedToday} completed</span>
+          <span>{dailyProgress}%</span>
+        </div>
 
         <div className="progress-track">
           <div
             className="progress-fill"
             style={{ width: `${dailyProgress}%` }}
-          />
+          ></div>
         </div>
-
-        <p>
-          Completed {completedToday} out of {totalHabits} habits
-        </p>
       </section>
 
-      {/* STAGE 18: WEEKLY ACTIVITY */}
+      {/* Habit Search and Filters */}
+      <section className="habit-section">
+        <h2>My Habits</h2>
+
+        <div className="habit-tools">
+          <input
+            type="text"
+            placeholder="Search habits..."
+            value={searchText}
+            onChange={(event) => setSearchText(event.target.value)}
+          />
+
+          <select
+            value={filter}
+            onChange={(event) => setFilter(event.target.value)}
+          >
+            <option value="All">All Habits</option>
+            <option value="Completed">Completed</option>
+            <option value="Pending">Pending</option>
+          </select>
+
+          <select
+            value={categoryFilter}
+            onChange={(event) =>
+              setCategoryFilter(event.target.value)
+            }
+          >
+            <option value="All">All Categories</option>
+
+            {categories.map((category) => (
+              <option key={category} value={category}>
+                {category}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* Habit List */}
+        <div className="habit-list">
+          {filteredHabits.length === 0 ? (
+            <p className="empty-message">
+              No habits found. Add a new habit to get started!
+            </p>
+          ) : (
+            filteredHabits.map((habit) => {
+              const isCompleted = habit.completedDates.includes(today);
+
+              const currentStreak = getCurrentStreak(
+                habit.completedDates
+              );
+
+              const longestStreak = getLongestStreak(
+                habit.completedDates
+              );
+
+              return (
+                <div className="habit-card" key={habit.id}>
+                  {editingId === habit.id ? (
+                    <div className="edit-form">
+                      <input
+                        type="text"
+                        value={editText}
+                        onChange={(event) =>
+                          setEditText(event.target.value)
+                        }
+                        placeholder="Habit name"
+                      />
+
+                      <select
+                        value={editCategory}
+                        onChange={(event) =>
+                          setEditCategory(event.target.value)
+                        }
+                      >
+                        {categories.map((category) => (
+                          <option key={category} value={category}>
+                            {category}
+                          </option>
+                        ))}
+                      </select>
+
+                      <button onClick={() => saveEdit(habit.id)}>
+                        Save
+                      </button>
+
+                      <button onClick={cancelEdit}>Cancel</button>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="habit-info">
+                        <label className="habit-name">
+                          <input
+                            type="checkbox"
+                            checked={isCompleted}
+                            onChange={() => toggleHabit(habit.id)}
+                          />
+
+                          <span
+                            className={
+                              isCompleted ? "completed-text" : ""
+                            }
+                          >
+                            {habit.name}
+                          </span>
+                        </label>
+
+                        <span className="habit-category">
+                          {habit.category}
+                        </span>
+                      </div>
+
+                      <div className="habit-streak">
+                        <span>Current: {currentStreak} days</span>
+                        <span>Longest: {longestStreak} days</span>
+                      </div>
+
+                      <div className="habit-actions">
+                        <button onClick={() => startEdit(habit)}>
+                          Edit
+                        </button>
+
+                        <button
+                          onClick={() => deleteHabit(habit.id)}
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </div>
+              );
+            })
+          )}
+        </div>
+      </section>
+
+      {/* Weekly Activity Chart */}
       <section className="weekly-section">
         <h2>Weekly Activity</h2>
-        <p>Habits completed during the last 7 days</p>
 
         <div className="weekly-chart">
           {weeklyActivity.map((day) => (
@@ -450,9 +687,11 @@ function App() {
                 <div
                   className="weekly-bar"
                   style={{
-                    height: `${(day.count / maxWeeklyCount) * 100}%`
+                    height: `${
+                      (day.count / maxWeeklyCount) * 100
+                    }%`,
                   }}
-                />
+                ></div>
               </div>
 
               <span className="weekly-day">{day.day}</span>
@@ -461,14 +700,14 @@ function App() {
         </div>
       </section>
 
-      {/* STAGE 19: MONTHLY CALENDAR */}
+      {/* Monthly Calendar */}
       <section className="calendar-section">
         <div className="calendar-header">
           <button onClick={() => changeMonth(-1)}>
             Previous
           </button>
 
-          <h2>{formatMonth(calendarDate)}</h2>
+          <h2>{formattedMonth}</h2>
 
           <button onClick={() => changeMonth(1)}>
             Next
@@ -488,22 +727,24 @@ function App() {
             if (day === null) {
               return (
                 <div
-                  className="calendar-empty"
+                  className="calendar-day empty-day"
                   key={`empty-${index}`}
-                />
+                ></div>
               );
             }
 
             const completedCount = getCompletedCount(day);
 
             const isToday =
-              getLocalDateKey(new Date(year, month, day)) === today;
+              getLocalDateKey(
+                new Date(calendarYear, calendarMonth, day)
+              ) === today;
 
             return (
               <div
                 className={`calendar-day ${
-                  completedCount > 0 ? "has-completion" : ""
-                } ${isToday ? "is-today" : ""}`}
+                  isToday ? "today" : ""
+                } ${completedCount > 0 ? "has-completion" : ""}`}
                 key={day}
               >
                 <span>{day}</span>
@@ -515,151 +756,7 @@ function App() {
             );
           })}
         </div>
-
-        <p className="calendar-note">
-          Numbers show how many habits were completed on each day.
-        </p>
       </section>
-
-      {/* HABIT LIST */}
-      <section className="habits-section">
-        <h2>My Habits</h2>
-
-        {/* SEARCH AND FILTER */}
-        <div className="habit-tools">
-
-          <input
-            type="search"
-            placeholder="Search habits..."
-            value={searchText}
-            onChange={(e) => setSearchText(e.target.value)}
-          />
-
-          <select
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}
-          >
-            <option value="All">All Habits</option>
-            <option value="Completed">Completed</option>
-            <option value="Pending">Pending</option>
-          </select>
-
-          <select
-            value={categoryFilter}
-            onChange={(e) => setCategoryFilter(e.target.value)}
-          >
-            <option value="All">All Categories</option>
-
-            {categories.map((category) => (
-              <option key={category} value={category}>
-                {category}
-              </option>
-            ))}
-          </select>
-
-        </div>
-
-        {/* FILTERED HABITS */}
-        {filteredHabits.length === 0 ? (
-          <p className="empty-message">
-            No matching habits found.
-          </p>
-        ) : (
-          filteredHabits.map((habit) => {
-            const isCompletedToday =
-              habit.completedDates.includes(today);
-
-            return (
-              <div className="habit-item" key={habit.id}>
-
-                <input
-                  type="checkbox"
-                  checked={isCompletedToday}
-                  onChange={() => toggleHabit(habit.id)}
-                />
-
-                {editingId === habit.id ? (
-                  <div className="edit-area">
-
-                    <input
-                      type="text"
-                      value={editText}
-                      onChange={(e) => setEditText(e.target.value)}
-                    />
-
-                    {/* STAGE 17: EDIT CATEGORY */}
-                    <select
-                      value={editCategory}
-                      onChange={(e) =>
-                        setEditCategory(e.target.value)
-                      }
-                    >
-                      {categories.map((category) => (
-                        <option key={category} value={category}>
-                          {category}
-                        </option>
-                      ))}
-                    </select>
-
-                    <button onClick={() => saveEdit(habit.id)}>
-                      Save
-                    </button>
-
-                    <button onClick={cancelEdit}>
-                      Cancel
-                    </button>
-
-                  </div>
-                ) : (
-                  <>
-                    <span
-                      className={
-                        isCompletedToday ? "completed" : ""
-                      }
-                    >
-                      {habit.name}
-                    </span>
-
-                    <span className="streak-info">
-                      {habit.category}
-                    </span>
-
-                    <span className="streak-info">
-                      🔥 Current:{" "}
-                      {getCurrentStreak(habit.completedDates)} days
-                    </span>
-
-                    <span className="streak-info">
-                      🏆 Longest:{" "}
-                      {getLongestStreak(habit.completedDates)} days
-                    </span>
-
-                    <button
-                      className="edit-btn"
-                      onClick={() => startEdit(habit)}
-                    >
-                      Edit
-                    </button>
-
-                    <button
-                      className="delete-btn"
-                      onClick={() => deleteHabit(habit.id)}
-                    >
-                      Delete
-                    </button>
-                  </>
-                )}
-
-              </div>
-            );
-          })
-        )}
-      </section>
-
-      <footer className="app-footer">
-        <p>Keep going. Small habits create big results.</p>
-      </footer>
-
     </div>
   );
 }
