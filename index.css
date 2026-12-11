@@ -147,3 +147,272 @@ p {
     width: 100%;
   }
 }
+
+
+/* ---------- GENERAL SECTIONS ---------- */
+
+.app-header {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.app-header p {
+  color: #aab3c5;
+}
+
+.progress-section,
+.weekly-section,
+.calendar-section,
+.habits-section {
+  margin-top: 30px;
+  padding: 20px;
+  background: #111827;
+  border: 1px solid #263247;
+  border-radius: 14px;
+}
+
+.progress-track {
+  height: 12px;
+  background: #293449;
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 15px 0;
+}
+
+.progress-fill {
+  height: 100%;
+  background: #A3FF12;
+  border-radius: 20px;
+  transition: width 0.3s ease;
+}
+
+.progress-section p,
+.weekly-section > p {
+  color: #aab3c5;
+}
+
+/* ---------- STAGE 17: EDIT CATEGORY ---------- */
+
+.edit-area {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  width: 100%;
+}
+
+.edit-area input,
+.edit-area select {
+  min-width: 130px;
+  flex: 1;
+  padding: 10px;
+  border: 1px solid #303747;
+  border-radius: 8px;
+  background: #1b2638;
+  color: white;
+}
+
+/* ---------- STAGE 18: WEEKLY ACTIVITY ---------- */
+
+.weekly-chart {
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-end;
+  gap: 15px;
+  height: 220px;
+  margin-top: 25px;
+  padding: 10px;
+}
+
+.weekly-bar-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  height: 100%;
+  flex: 1;
+}
+
+.weekly-count {
+  color: #A3FF12;
+  font-size: 13px;
+}
+
+.weekly-bar-track {
+  width: 100%;
+  max-width: 42px;
+  height: 150px;
+  background: #293449;
+  border-radius: 8px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.weekly-bar {
+  width: 100%;
+  min-height: 0;
+  background: #A3FF12;
+  border-radius: 8px;
+  transition: height 0.3s ease;
+}
+
+.weekly-day {
+  color: #aab3c5;
+  font-size: 12px;
+}
+
+/* ---------- STAGE 19: MONTHLY CALENDAR ---------- */
+
+.calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.calendar-header h2 {
+  text-align: center;
+  font-size: 18px;
+}
+
+.calendar-header button {
+  padding: 9px 12px;
+  background: #263247;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.calendar-header button:hover {
+  background: #A3FF12;
+  color: #101827;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.calendar-weekday {
+  text-align: center;
+  color: #A3FF12;
+  font-size: 12px;
+  padding: 8px 0;
+}
+
+.calendar-day,
+.calendar-empty {
+  min-height: 65px;
+  border-radius: 8px;
+}
+
+.calendar-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: #1b2638;
+  border: 1px solid #303747;
+  color: white;
+}
+
+.calendar-day small {
+  color: #A3FF12;
+  font-size: 10px;
+}
+
+.calendar-day.has-completion {
+  background: #263b20;
+  border-color: #A3FF12;
+}
+
+.calendar-day.is-today {
+  outline: 2px solid #A3FF12;
+  outline-offset: 1px;
+}
+
+.calendar-note {
+  margin-top: 15px;
+  color: #aab3c5;
+  font-size: 12px;
+}
+
+.empty-message {
+  color: #aab3c5;
+  text-align: center;
+  padding: 20px;
+}
+
+.app-footer {
+  text-align: center;
+  padding: 25px 10px;
+  color: #aab3c5;
+}
+
+/* ---------- STAGE 16: FILTERS ---------- */
+
+.habit-tools {
+  display: grid;
+  grid-template-columns: 1fr 170px 170px;
+  gap: 10px;
+  margin-bottom: 17px;
+}
+
+.habit-tools input,
+.habit-tools select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #303747;
+  border-radius: 8px;
+  background: #1b2638;
+  color: white;
+  outline: none;
+}
+
+.habit-tools input:focus,
+.habit-tools select:focus {
+  border-color: #A3FF12;
+}
+
+/* ---------- RESPONSIVE DESIGN ---------- */
+
+@media (max-width: 650px) {
+  .habit-tools {
+    grid-template-columns: 1fr;
+  }
+
+  .calendar-grid {
+    gap: 4px;
+  }
+
+  .calendar-day,
+  .calendar-empty {
+    min-height: 48px;
+  }
+
+  .calendar-day small {
+    font-size: 9px;
+  }
+
+  .calendar-header h2 {
+    font-size: 15px;
+  }
+
+  .weekly-chart {
+    gap: 7px;
+  }
+
+  .weekly-day {
+    font-size: 10px;
+  }
+
+  .edit-area {
+    flex-direction: column;
+  }
+}
+
