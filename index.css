@@ -453,3 +453,83 @@ p {
   }
 }
 
+/* ==============================
+   STAGE 21: HABIT REMINDERS
+============================== */
+
+.reminder-section {
+  margin-top: 25px;
+  padding: 22px;
+  background: #111827;
+  border: 1px solid #263247;
+  border-radius: 14px;
+}
+
+.reminder-description {
+  color: #aab3c5;
+  font-size: 14px;
+  margin-bottom: 18px;
+  font-weight: 400;
+}
+
+.reminder-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.reminder-controls label {
+  color: #e2e8f0;
+  font-size: 14px;
+}
+
+.reminder-controls input[type="time"] {
+  padding: 10px 12px;
+  border: 1px solid #34435c;
+  border-radius: 8px;
+  background: #0b1220;
+  color: white;
+  color-scheme: dark;
+}
+
+.reminder-controls button {
+  padding: 11px 16px;
+}
+
+.reminder-controls .reminder-disable {
+  background: #512b35;
+  color: #ffb4b4;
+}
+
+.reminder-controls .reminder-disable:hover {
+  background: #743440;
+}
+
+.reminder-status {
+  margin-top: 16px;
+  color: #a3ff12;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.reminder-note {
+  margin-top: 10px;
+  color: #aab3c5;
+  font-size: 12px;
+  line-height: 1.6;
+  font-weight: 400;
+}
+
+@media (max-width: 550px) {
+  .reminder-controls {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .reminder-controls input[type="time"],
+  .reminder-controls button {
+    width: 100%;
+  }
+}
+
