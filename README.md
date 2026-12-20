@@ -63,3 +63,127 @@ Enable or disable browser notifications.
 Receive reminders about pending habits.
 Save reminder preferences using Local Storage.
 Note: Browser reminders work while the application is open and notification permission is granted. They are not guaranteed when the browser or application is closed.
+ 
+
+Technologies Used
+
+- React.js – Building the user interface.
+- JavaScript (ES6+) – Application logic and functionality.
+- HTML5 – Application structure.
+- CSS3 – Styling and responsive design.
+- Vite – Development server and build tool.
+- Browser Local Storage – Saving habit data.
+- Browser Notification API – Daily reminders.
+- Git and GitHub – Version control and project management.
+
+Project Structure
+
+Habit-Tracker-with-Streak-Analytics/
+│
+├── public/
+│
+├── src/
+│   ├── assets/
+│   ├── App.jsx
+│   ├── index.css
+│   └── main.jsx
+│
+├── index.html
+├── package.json
+├── package-lock.json
+├── vite.config.js
+└── README.md
+
+Getting Started
+
+Follow these steps to run the project locally.
+
+Prerequisites
+
+Make sure you have the following installed:
+
+- Node.js
+- npm
+- Visual Studio Code
+
+Installation
+
+1. Clone the repository
+
+git clone https://github.com/Yaminikanojiya/Habit-Tracker-with-Streak-Analytics.git
+
+2. Open the project folder
+
+cd Habit-Tracker-with-Streak-Analytics
+
+3. Install dependencies
+
+npm install
+
+4. Start the development server
+
+npm run dev
+
+5. Open the local URL
+
+Open the URL displayed in your terminal, usually:
+
+http://localhost:5173/
+
+Application Screens and Functionality
+
+The application includes:
+
+- Daily habit management dashboard
+- Habit category selection
+- Search and filtering section
+- Current and longest streak information
+- Weekly activity chart
+- Monthly completion calendar
+- Import and export backup options
+- Daily reminder settings
+
+Future Improvements
+
+The project is being developed further. Planned improvements include:
+
+- Personal notes for individual habits.
+- Weekly habit completion goals.
+- Habit priority management.
+- Advanced monthly and yearly analytics.
+- Detailed habit completion history.
+- Improved dashboard customisation.
+- Dark and light theme settings.
+- Better data management and validation.
+- Additional responsive design improvements.
+
+Learning Goals
+
+This project is also part of my practical learning journey with React and JavaScript.
+
+Through this project, I am working towards improving my understanding of:
+
+- React components and JSX.
+- State management using React Hooks.
+- JavaScript array methods and functions.
+- Working with dates and calculations.
+- Browser Local Storage.
+- Event handling and form management.
+- Responsive CSS design.
+- Git and GitHub workflows.
+
+Author
+
+Yamini Kanojiya
+
+BSc Computer Science Graduate | Software Development & AI Enthusiast
+
+- GitHub: "Yaminikanojiya" (https://github.com/Yaminikanojiya)
+- LinkedIn: "Connect with me" (https://linkedin.com/in/yamini-kanojia-579b55368)
+- Email: ykanojiya330@gmail.com
+
+---
+
+If you find this project useful, feel free to explore the repository and share your feedback.
+
+Built with React, JavaScript and continuous learning.
