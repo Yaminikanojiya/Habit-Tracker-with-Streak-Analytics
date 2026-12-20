@@ -23,3 +23,43 @@ The project started as a beginner-friendly React application and is being develo
 Overview
 The Habit Tracker allows users to create and manage daily habits, track completed activities, view their progress and maintain consistency.
 It also includes category-based organisation, weekly activity tracking, a monthly calendar and browser-based daily reminders.
+
+Features
+1. Habit Management
+Add new daily habits.
+Edit existing habit names.
+Delete habits.
+Mark habits as completed or pending.
+Organise habits using different categories.
+2. Habit Streak Analytics
+Track current streaks.
+Calculate the longest streak.
+Monitor daily completion progress.
+View total completed and pending habits.
+3. Search and Filters
+Search habits by name.
+Filter completed and pending habits.
+Filter habits by category.
+4. Progress Dashboard
+View total habits.
+Check daily completed habits.
+Monitor pending habits.
+View overall daily progress.
+5. Weekly Activity
+View habit completion activity for the last seven days.
+Track daily completion counts through a bar chart.
+6. Monthly Calendar
+View monthly habit completion activity.
+Navigate between previous and next months.
+Identify dates with completed habits.
+7. Data Storage and Backup
+Save habit data using browser Local Storage.
+Export habit information as a JSON backup.
+Import previously exported habit data.
+Restore saved habits and completion history.
+8. Daily Habit Reminders
+Choose a preferred daily reminder time.
+Enable or disable browser notifications.
+Receive reminders about pending habits.
+Save reminder preferences using Local Storage.
+Note: Browser reminders work while the application is open and notification permission is granted. They are not guaranteed when the browser or application is closed.
