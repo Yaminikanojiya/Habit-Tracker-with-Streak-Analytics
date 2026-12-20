@@ -18,3 +18,8 @@ If you are developing a production application, we recommend using TypeScript wi
 Habit Tracker – Streak Analytics Dashboard
 
 A modern and responsive Habit Tracker built using React and Vite. This application helps users build better daily habits, track their progress, monitor streaks and understand their consistency through a simple dashboard.
+
+The project started as a beginner-friendly React application and is being developed step by step with practical features and a clean user interface.
+Overview
+The Habit Tracker allows users to create and manage daily habits, track completed activities, view their progress and maintain consistency.
+It also includes category-based organisation, weekly activity tracking, a monthly calendar and browser-based daily reminders.
